@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Xəbərdarlığı</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Courier New", Courier, monospace, Arial, sans-serif;
+    }
+
+    body {
+      background: #0b0f17;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+
+    .card {
+      max-width: 420px;
+      width: 100%;
+      background: #131a26;
+      border: 1px solid #263248;
+      border-radius: 16px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .card h1,
+    .card p,
+    .card button {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .prank-screen {
+      display: none;
+      width: 100%;
+      max-width: 640px;
+      padding: 24px;
+    }
+
+    .prank-title {
+      font-size: clamp(1.8rem, 7.5vw, 3.3rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 4px 25px rgba(0, 0, 0, 0.85);
+      margin-bottom: 16px;
+    }
+
+    .error-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(254, 202, 202, 0.5);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 0 auto 24px auto;
+      max-width: 540px;
+      text-align: left;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .error-code {
+      color: #fca5a5;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .error-msg {
+      color: #ffffff;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      min-height: 48px;
+    }
+
+    .reset-btn {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      max-width: 240px;
+      margin: 0 auto;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    @keyframes flashBg {
+      0% { background: #dc2626; }
+      50% { background: #111827; }
+      100% { background: #dc2626; }
+    }
+
+    body.active-prank {
+      animation: flashBg 0.28s infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Başlanğıc ekranı -->
+  <div class="card" id="startScreen">
+    <h1>Səhifəni açmaq üçün toxun</h1>
+    <p>Məzmunu görmək və səsi aktivləşdirmək üçün aşağıdakı düyməyə bas.</p>
+    <button id="triggerBtn">Davam et</button>
+  </div>
+
+  <!-- Zarafat ekranı -->
+  <div class="prank-screen" id="prankScreen">
+    <div class="prank-title">Telefonun Ümid tərəfindən ələ keçirildi!</div>
+
+    <div class="error-box">
+      <div class="error-code" id="errorCode">XƏTA KODU: 0xUMID_404</div>
+      <div class="error-msg" id="errorMsg">Sistem nüvəsi bloklanır...</div>
+    </div>
+
+    <button class="reset-btn" id="stopBtn">Zarafatı dayandır</button>
+  </div>
+
+  <!-- Öz qışqırıq MP3 faylın varsa, aşağıdakı src hissəsinə linkini yaza bilərsən -->
+  <audio id="screamAudio" loop preload="auto">
+    <!-- Məsələn: <source src="scream.mp3" type="audio/mpeg" /> -->
+  </audio>
+
+  <script>
+    const triggerBtn = document.getElementById("triggerBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const startScreen = document.getElementById("startScreen");
+    const prankScreen = document.getElementById("prankScreen");
+    const screamAudio = document.getElementById("screamAudio");
+    const errorCodeEl = document.getElementById("errorCode");
+    const errorMsgEl = document.getElementById("errorMsg");
+
+    const fakeErrors = [
+      {
+        code: "XƏTA KODU: 0xUMID_001",
+        msg: "CRITICAL_SYSTEM_OVERRIDE: Ümid cihazın idarəetmə hüququnu aldı."
+      },
+      {
+        code: "XƏTA KODU: 0xBAT_000",
+        msg: "Batareya nəzarətçisi sıradan çıxdı: Səs səviyyəsi maksimuma kilidləndi."
+      },
+      {
+        code: "XƏTA KODU: 0xCAM_999",
+        msg: "Kamera və mikrofon sensorları 'Ümid_Server' moduluna yönləndirildi."
+      },
+      {
+        code: "XƏTA KODU: 0xMEM_404",
+        msg: "Yaddaş xətası: Bütün son mesajlar 'Ümid' tərəfindən oxundu."
+      },
+      {
+        code: "XƏTA KODU: 0xSYS_LOCK",
+        msg: "Əməliyyat sistemi kilidlənir... Cihazı söndürmək cəhdi rədd edildi."
+      }
+    ];
+
+    let audioCtx = null;
+    let synthInterval = null;
+    let errorInterval = null;
+    let vibrateInterval = null;
+    let errorIndex = 0;
+
+    function startFakeErrors() {
+      errorIndex = 0;
+      const showNext = () => {
+        const current = fakeErrors[errorIndex % fakeErrors.length];
+        errorCodeEl.textContent = current.code;
+        errorMsgEl.textContent = current.msg;
+        errorIndex++;
+      };
+      showNext();
+      errorInterval = setInterval(showNext, 1600);
+    }
+
+    function startVibration() {
+      if (!("vibrate" in navigator)) return;
+
+      const pulse = () => {
+        try {
+          navigator.vibrate([300, 120, 300, 120, 500]);
+        } catch (e) {
+          // Bəzi brauzerlər titrəməni bloklaya bilər
+        }
+      };
+
+      pulse();
+      vibrateInterval = setInterval(pulse, 1300);
+    }
+
+    function playLoudSynthScream() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioCtx = new AudioContextClass();
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.value = 1.0;
+      masterGain.connect(audioCtx.destination);
+
+      synthInterval = setInterval(() => {
+        if (!audioCtx || audioCtx.state === "closed") return;
+
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = "sawtooth";
+        osc2.type = "square";
+
+        osc1.frequency.setValueAtTime(950, now);
+        osc1.frequency.exponentialRampToValueAtTime(1950, now + 0.18);
+        osc1.frequency.exponentialRampToValueAtTime(720, now + 0.45);
+
+        osc2.frequency.setValueAtTime(1200, now);
+        osc2.frequency.linearRampToValueAtTime(2200, now + 0.25);
+        osc2.frequency.linearRampToValueAtTime(880, now + 0.45);
+
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.9, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.46);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.47);
+        osc2.stop(now + 0.47);
+      }, 420);
+    }
+
+    function stopAllEffects() {
+      document.body.classList.remove("active-prank");
+      prankScreen.style.display = "none";
+      startScreen.style.display = "block";
+
+      screamAudio.pause();
+      screamAudio.currentTime = 0;
+
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+      if (errorInterval) {
+        clearInterval(errorInterval);
+        errorInterval = null;
+      }
+      if (vibrateInterval) {
+        clearInterval(vibrateInterval);
+        vibrateInterval = null;
+      }
+      if ("vibrate" in navigator) {
+        try {
+          navigator.vibrate(0);
+        } catch (e) {}
+      }
+      if (audioCtx) {
+        audioCtx.close();
+        audioCtx = null;
+      }
+    }
+
+    triggerBtn.addEventListener("click", async () => {
+      startScreen.style.display = "none";
+      prankScreen.style.display = "block";
+      document.body.classList.add("active-prank");
+
+      startFakeErrors();
+      startVibration();
+
+      const hasCustomSource =
+        screamAudio.querySelector("source") &&
+        screamAudio.querySelector("source").getAttribute("src");
+
+      if (hasCustomSource) {
+        try {
+          screamAudio.volume = 1.0;
+          await screamAudio.play();
+        } catch (e) {
+          playLoudSynthScream();
+        }
+      } else {
+        playLoudSynthScream();
+      }
+    });
+
+    stopBtn.addEventListener("click", stopAllEffects);
+  </script>
+</body>
+</html>
