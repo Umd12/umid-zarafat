@@ -1,240 +1,269 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Xəbərdarlığı</title>
+  <title>SYSTEM BREACH</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Courier New", Courier, monospace, Arial, sans-serif;
+      font-family: "Courier New", Courier, monospace;
     }
 
-    body {
-      background: #0b0f17;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #00ff41;
+    }
+
+    #matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .terminal-log {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      padding: 14px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: rgba(0, 255, 65, 0.45);
+      overflow: hidden;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .breach-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
       text-align: center;
-      transition: background 0.15s ease;
+      padding: 20px;
+      background: rgba(10, 0, 0, 0.42);
     }
 
-    .card {
-      max-width: 420px;
-      width: 100%;
-      background: #131a26;
-      border: 1px solid #263248;
-      border-radius: 16px;
-      padding: 28px 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    .card h1,
-    .card p,
-    .card button {
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    h1 {
-      font-size: 1.4rem;
-      margin-bottom: 12px;
-    }
-
-    p {
-      color: #cbd5e1;
-      font-size: 0.98rem;
-      line-height: 1.5;
-      margin-bottom: 22px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px 18px;
-      font-size: 1.05rem;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      background: #2563eb;
-      color: #fff;
-      cursor: pointer;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .prank-screen {
-      display: none;
-      width: 100%;
-      max-width: 640px;
-      padding: 24px;
-    }
-
-    .prank-title {
-      font-size: clamp(1.8rem, 7.5vw, 3.3rem);
+    .breach-title {
+      font-size: clamp(2.1rem, 9vw, 4.4rem);
       font-weight: 900;
-      color: #ffffff;
+      color: #ff1e1e;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      text-shadow: 0 4px 25px rgba(0, 0, 0, 0.85);
-      margin-bottom: 16px;
+      letter-spacing: 2px;
+      text-shadow: 0 0 18px rgba(255, 0, 0, 0.9), 0 4px 20px #000;
+      margin-bottom: 18px;
+      animation: glitchText 0.16s infinite;
     }
 
-    .error-box {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(254, 202, 202, 0.5);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 0 auto 24px auto;
-      max-width: 540px;
-      text-align: left;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    .sub-alert {
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid #ff2a2a;
+      color: #ff8080;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      max-width: 520px;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.45);
     }
 
-    .error-code {
-      color: #fca5a5;
-      font-size: 0.9rem;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .error-msg {
-      color: #ffffff;
-      font-size: 1.05rem;
-      line-height: 1.45;
-      min-height: 48px;
-    }
-
-    .reset-btn {
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      max-width: 240px;
-      margin: 0 auto;
+    #entryScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #05080d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    @keyframes flashBg {
-      0% { background: #dc2626; }
-      50% { background: #111827; }
-      100% { background: #dc2626; }
+    #entryScreen h1 {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #f8fafc;
+      font-size: 1.45rem;
+      margin-bottom: 10px;
     }
 
-    body.active-prank {
-      animation: flashBg 0.28s infinite;
+    #entryScreen p {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #94a3b8;
+      font-size: 0.98rem;
+      margin-bottom: 22px;
+      max-width: 360px;
+    }
+
+    #startBtn {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 28px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(220, 38, 38, 0.5);
+    }
+
+    @keyframes glitchText {
+      0% { transform: translate(0, 0) skewX(0deg); }
+      25% { transform: translate(-4px, 2px) skewX(-6deg); }
+      50% { transform: translate(4px, -2px) skewX(6deg); }
+      75% { transform: translate(-3px, -1px) skewX(-4deg); }
+      100% { transform: translate(0, 0) skewX(0deg); }
+    }
+
+    @keyframes screenShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-5px, -3px); }
+      80% { transform: translate(5px, 3px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .shaking {
+      animation: screenShake 0.14s infinite;
     }
   </style>
 </head>
 <body>
 
-  <!-- Başlanğıc ekranı -->
-  <div class="card" id="startScreen">
-    <h1>Səhifəni açmaq üçün toxun</h1>
-    <p>Məzmunu görmək və səsi aktivləşdirmək üçün aşağıdakı düyməyə bas.</p>
-    <button id="triggerBtn">Davam et</button>
+  <canvas id="matrixCanvas"></canvas>
+  <div class="terminal-log" id="terminalLog"></div>
+
+  <div id="entryScreen">
+    <h1>Loading System Stream...</h1>
+    <p>Tap below to enter the page.</p>
+    <button id="startBtn">ENTER</button>
   </div>
 
-  <!-- Zarafat ekranı -->
-  <div class="prank-screen" id="prankScreen">
-    <div class="prank-title">Telefonun Ümid tərəfindən ələ keçirildi!</div>
-
-    <div class="error-box">
-      <div class="error-code" id="errorCode">XƏTA KODU: 0xUMID_404</div>
-      <div class="error-msg" id="errorMsg">Sistem nüvəsi bloklanır...</div>
-    </div>
-
-    <button class="reset-btn" id="stopBtn">Zarafatı dayandır</button>
+  <div class="breach-overlay" id="breachOverlay">
+    <div class="breach-title">UMID HACKED YOUR PHONE</div>
+    <div class="sub-alert" id="subAlert">ROOT ACCESS GRANTED // EXTRACTING SYSTEM DATA...</div>
   </div>
-
-  <!-- Öz qışqırıq MP3 faylın varsa, aşağıdakı src hissəsinə linkini yaza bilərsən -->
-  <audio id="screamAudio" loop preload="auto">
-    <!-- Məsələn: <source src="scream.mp3" type="audio/mpeg" /> -->
-  </audio>
 
   <script>
-    const triggerBtn = document.getElementById("triggerBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const startScreen = document.getElementById("startScreen");
-    const prankScreen = document.getElementById("prankScreen");
-    const screamAudio = document.getElementById("screamAudio");
-    const errorCodeEl = document.getElementById("errorCode");
-    const errorMsgEl = document.getElementById("errorMsg");
+    const canvas = document.getElementById("matrixCanvas");
+    const ctx = canvas.getContext("2d");
+    const terminalLog = document.getElementById("terminalLog");
+    const entryScreen = document.getElementById("entryScreen");
+    const breachOverlay = document.getElementById("breachOverlay");
+    const startBtn = document.getElementById("startBtn");
+    const subAlert = document.getElementById("subAlert");
 
-    const fakeErrors = [
-      {
-        code: "XƏTA KODU: 0xUMID_001",
-        msg: "CRITICAL_SYSTEM_OVERRIDE: Ümid cihazın idarəetmə hüququnu aldı."
-      },
-      {
-        code: "XƏTA KODU: 0xBAT_000",
-        msg: "Batareya nəzarətçisi sıradan çıxdı: Səs səviyyəsi maksimuma kilidləndi."
-      },
-      {
-        code: "XƏTA KODU: 0xCAM_999",
-        msg: "Kamera və mikrofon sensorları 'Ümid_Server' moduluna yönləndirildi."
-      },
-      {
-        code: "XƏTA KODU: 0xMEM_404",
-        msg: "Yaddaş xətası: Bütün son mesajlar 'Ümid' tərəfindən oxundu."
-      },
-      {
-        code: "XƏTA KODU: 0xSYS_LOCK",
-        msg: "Əməliyyat sistemi kilidlənir... Cihazı söndürmək cəhdi rədd edildi."
+    const glyphs = "01アイウエオカキクケコサシスセソタチツテトABCDEF#$%&@*<>/\\";
+    const fontSize = 15;
+    let columns = 0;
+    let drops = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -40));
+    }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.07)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#00ff41";
+      ctx.font = fontSize + "px Courier New";
+
+      for (let i = 0; i < drops.length; i++) {
+        const char = glyphs[Math.floor(Math.random() * glyphs.length)];
+        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
       }
+    }
+
+    const codeLines = [
+      "[0x00A1] ssh root@device -p 4444 --bypass-auth",
+      "[0x00B4] INJECTING PAYLOAD -> /system/bin/umid_daemon",
+      "[0x00C9] DUMPING /data/data/com.android.providers.contacts...",
+      "[0x00DF] BYPASSING SANDBOX PERMISSIONS [OK]",
+      "[0x00F2] SOCKET OPEN: 192.168.100.24:8080 <-> TARGET_MOBILE",
+      "[0x0108] READING KEYCHAIN TOKENS... 98% COMPLETE",
+      "[0x011A] OVERRIDING AUDIO MIXER -> GAIN=MAX",
+      "[0x012E] UMID_SHELL ACTIVE: REMOTE CONTROL LOCKED"
     ];
 
-    let audioCtx = null;
-    let synthInterval = null;
-    let errorInterval = null;
-    let vibrateInterval = null;
-    let errorIndex = 0;
+    const alertLines = [
+      "ROOT ACCESS GRANTED // EXTRACTING SYSTEM DATA...",
+      "REMOTE SHELL: UMID@TARGET-PHONE:~#",
+      "AUDIO OVERRIDE ACTIVE // VOLUME LOCKED BY UMID",
+      "UPLOADING LOCAL CACHE TO UMID_NODE_01..."
+    ];
 
-    function startFakeErrors() {
-      errorIndex = 0;
-      const showNext = () => {
-        const current = fakeErrors[errorIndex % fakeErrors.length];
-        errorCodeEl.textContent = current.code;
-        errorMsgEl.textContent = current.msg;
-        errorIndex++;
-      };
-      showNext();
-      errorInterval = setInterval(showNext, 1600);
+    let logTimer = null;
+    let alertTimer = null;
+    let sirenTimer = null;
+    let vibTimer = null;
+    let audioCtx = null;
+
+    function startHackerText() {
+      let lineIdx = 0;
+      logTimer = setInterval(() => {
+        const hex = Math.random().toString(16).substring(2, 10).toUpperCase();
+        const base = codeLines[lineIdx % codeLines.length];
+        terminalLog.textContent = (terminalLog.textContent + "\n" + base + " [" + hex + "]").slice(-2400);
+        lineIdx++;
+      }, 95);
+
+      let alertIdx = 0;
+      alertTimer = setInterval(() => {
+        subAlert.textContent = alertLines[alertIdx % alertLines.length];
+        alertIdx++;
+      }, 1100);
     }
 
     function startVibration() {
       if (!("vibrate" in navigator)) return;
-
-      const pulse = () => {
+      const buzz = () => {
         try {
-          navigator.vibrate([300, 120, 300, 120, 500]);
-        } catch (e) {
-          // Bəzi brauzerlər titrəməni bloklaya bilər
-        }
+          navigator.vibrate([350, 80, 350, 80, 600]);
+        } catch (e) {}
       };
-
-      pulse();
-      vibrateInterval = setInterval(pulse, 1300);
+      buzz();
+      vibTimer = setInterval(buzz, 1300);
     }
 
-    function playLoudSynthScream() {
+    function startLoudScreamSiren() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
 
       audioCtx = new AudioContextClass();
+      const master = audioCtx.createGain();
+      master.gain.value = 1.0;
+      master.connect(audioCtx.destination);
 
-      const masterGain = audioCtx.createGain();
-      masterGain.gain.value = 1.0;
-      masterGain.connect(audioCtx.destination);
-
-      synthInterval = setInterval(() => {
+      sirenTimer = setInterval(() => {
         if (!audioCtx || audioCtx.state === "closed") return;
-
         const now = audioCtx.currentTime;
+
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -242,85 +271,40 @@
         osc1.type = "sawtooth";
         osc2.type = "square";
 
-        osc1.frequency.setValueAtTime(950, now);
-        osc1.frequency.exponentialRampToValueAtTime(1950, now + 0.18);
-        osc1.frequency.exponentialRampToValueAtTime(720, now + 0.45);
+        osc1.frequency.setValueAtTime(1100, now);
+        osc1.frequency.exponentialRampToValueAtTime(2300, now + 0.16);
+        osc1.frequency.exponentialRampToValueAtTime(780, now + 0.38);
 
-        osc2.frequency.setValueAtTime(1200, now);
-        osc2.frequency.linearRampToValueAtTime(2200, now + 0.25);
-        osc2.frequency.linearRampToValueAtTime(880, now + 0.45);
+        osc2.frequency.setValueAtTime(1450, now);
+        osc2.frequency.linearRampToValueAtTime(2550, now + 0.2);
+        osc2.frequency.linearRampToValueAtTime(920, now + 0.38);
 
-        gain.gain.setValueAtTime(0.01, now);
-        gain.gain.linearRampToValueAtTime(0.9, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.46);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.linearRampToValueAtTime(1.0, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.05, now + 0.4);
 
         osc1.connect(gain);
         osc2.connect(gain);
-        gain.connect(masterGain);
+        gain.connect(master);
 
         osc1.start(now);
         osc2.start(now);
-        osc1.stop(now + 0.47);
-        osc2.stop(now + 0.47);
-      }, 420);
+        osc1.stop(now + 0.41);
+        osc2.stop(now + 0.41);
+      }, 360);
     }
 
-    function stopAllEffects() {
-      document.body.classList.remove("active-prank");
-      prankScreen.style.display = "none";
-      startScreen.style.display = "block";
+    setInterval(drawMatrix, 35);
 
-      screamAudio.pause();
-      screamAudio.currentTime = 0;
+    startBtn.addEventListener("click", () => {
+      entryScreen.style.display = "none";
+      breachOverlay.style.display = "flex";
+      breachOverlay.classList.add("shaking");
 
-      if (synthInterval) {
-        clearInterval(synthInterval);
-        synthInterval = null;
-      }
-      if (errorInterval) {
-        clearInterval(errorInterval);
-        errorInterval = null;
-      }
-      if (vibrateInterval) {
-        clearInterval(vibrateInterval);
-        vibrateInterval = null;
-      }
-      if ("vibrate" in navigator) {
-        try {
-          navigator.vibrate(0);
-        } catch (e) {}
-      }
-      if (audioCtx) {
-        audioCtx.close();
-        audioCtx = null;
-      }
-    }
-
-    triggerBtn.addEventListener("click", async () => {
-      startScreen.style.display = "none";
-      prankScreen.style.display = "block";
-      document.body.classList.add("active-prank");
-
-      startFakeErrors();
+      startHackerText();
       startVibration();
-
-      const hasCustomSource =
-        screamAudio.querySelector("source") &&
-        screamAudio.querySelector("source").getAttribute("src");
-
-      if (hasCustomSource) {
-        try {
-          screamAudio.volume = 1.0;
-          await screamAudio.play();
-        } catch (e) {
-          playLoudSynthScream();
-        }
-      } else {
-        playLoudSynthScream();
-      }
+      startLoudScreamSiren();
     });
-
-    stopBtn.addEventListener("click", stopAllEffects);
   </script>
 </body>
 </html>
